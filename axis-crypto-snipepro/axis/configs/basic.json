@@ -1,0 +1,35 @@
+{
+  "symbol": "AXIS/USDC",
+  "base_asset": "AXIS",
+  "quote_asset": "USDC",
+  "precision": 6,
+  "lot_size": "0.001",
+  "indicators": {
+    "sma_periods": [5, 13],
+    "ema_periods": [5, 21],
+    "rsi": { "period": 14, "overbought": "70", "oversold": "30" },
+    "macd": { "fast_period": 12, "slow_period": 26, "signal_period": 9 },
+    "vwap": { "window": 20 },
+    "atr": { "period": 14 },
+    "momentum": { "period": 10 },
+    "volume": { "window": 20, "threshold": null }
+  },
+  "risk": {
+    "max_slippage_bps": 75,
+    "daily_loss_cap": "1500",
+    "per_trade_loss_cap": "250",
+    "max_position_notional": "5000",
+    "max_position_qty": "50",
+    "stop_loss": null,
+    "take_profit": null,
+    "position_sizing": {
+      "mode": "percent_equity",
+      "notional_cap": "5000",
+      "risk_per_trade": "0.05",
+      "max_units": "50"
+    },
+    "risk_flags": [],
+    "max_concurrent_orders": 0
+  },
+  "telemetry": { "enabled": false, "destination": null }
+}

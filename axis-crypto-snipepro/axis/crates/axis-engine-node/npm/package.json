@@ -1,0 +1,30 @@
+{
+  "name": "@axis/engine",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Axis Engine Node bindings (napi-rs)",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build:native": "napi build --platform --release",
+    "build:debug": "napi build --platform",
+    "build:ts": "tsc -p tsconfig.json",
+    "build": "pnpm run build:native && pnpm run build:ts",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "publish:npm": "pnpm run build && npm publish --access public"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.0",
+    "@types/node": "^20.14.9",
+    "typescript": "^5.5.4",
+    "vitest": "^2.0.5"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  }
+}

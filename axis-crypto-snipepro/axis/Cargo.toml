@@ -1,0 +1,11 @@
+[workspace]
+members = [
+  "crates/axis-engine",
+  "crates/axis-cli",
+  "crates/axis-engine-node",
+  "crates/axis-engine-frb",
+  "crates/axis-engine-python",
+  "apps/desktop/axis-snipepro-tauri/src-tauri"
+]
+resolver = "2"
+

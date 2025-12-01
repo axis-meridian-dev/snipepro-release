@@ -1,0 +1,6 @@
+packages:
+  - axis/apps/*/*
+  - axis/apps/web/*
+  - axis/crates/axis-engine-node/npm
+  - axis-coin/packages/*
+

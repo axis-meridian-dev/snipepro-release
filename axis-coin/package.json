@@ -1,0 +1,13 @@
+{
+  "name": "axis-coin-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.12.3",
+  "scripts": {
+    "install": "pnpm install",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm -r --if-present test",
+    "build": "pnpm -r --if-present build",
+    "docs": "pnpm --filter @axis/token-docs --if-present docs:build"
+  }
+}

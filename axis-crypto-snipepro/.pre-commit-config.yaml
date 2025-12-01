@@ -1,0 +1,54 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt
+        entry: cargo fmt
+        language: system
+        pass_filenames: false
+      - id: cargo-clippy
+        name: cargo clippy
+        entry: cargo clippy --all-targets --all-features -- -D warnings
+        language: system
+        pass_filenames: false
+      - id: pnpm-lint
+        name: pnpm lint
+        entry: pnpm -w lint
+        language: system
+        pass_filenames: false
+      - id: pnpm-test
+        name: pnpm test
+        entry: pnpm -w test
+        language: system
+        pass_filenames: false
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check .
+        language: system
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format .
+        language: system
+        pass_filenames: false
+      - id: mypy
+        name: mypy
+        entry: mypy packages/token-sdk-py
+        language: system
+        pass_filenames: false
+      - id: flutter-format
+        name: dart format
+        entry: dart format --set-exit-if-changed axis/apps/mobile/axis-snipepro-flutter
+        language: system
+        pass_filenames: false
+      - id: flutter-analyze
+        name: dart analyze
+        entry: dart analyze axis/apps/mobile/axis-snipepro-flutter
+        language: system
+        pass_filenames: false

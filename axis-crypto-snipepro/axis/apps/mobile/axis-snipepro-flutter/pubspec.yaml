@@ -1,0 +1,24 @@
+name: axis_snipepro_flutter
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_rust_bridge: ^1.82.6
+  ffi: ^2.1.0
+  json_annotation: ^4.9.0
+  collection: ^1.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  build_runner: ^2.4.10
+  json_serializable: ^6.8.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,8 @@
+{
+  "/_not-found/page": "app/_not-found/page.js",
+  "/engine/page": "app/engine/page.js",
+  "/page": "app/page.js",
+  "/token/mints/page": "app/token/mints/page.js",
+  "/token/transfer/page": "app/token/transfer/page.js",
+  "/api/engine/run/route": "app/api/engine/run/route.js"
+}

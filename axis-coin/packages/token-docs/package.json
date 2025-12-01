@@ -1,0 +1,9 @@
+{
+  "name": "@axis/token-docs",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "docs:build": "node -e \"console.log('token-docs build placeholder')\"",
+    "docs:deploy": "node -e \"console.log('token-docs deploy placeholder')\""
+  }
+}

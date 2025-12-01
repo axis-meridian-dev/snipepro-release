@@ -1,0 +1,101 @@
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Node / web
+node_modules/
+**/node_modules/
+.npm/
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+/dist/
+build/
+**/build/
+out/
+.tmp/
+coverage/
+.eslintcache
+
+# Rust & Cargo
+target/
+**/target/
+**/*.rsp
+
+# Flutter / Dart
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.packages
+.melos_tool/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+legacy-crypto-snipepro/.venv/
+legacy-crypto-snipepro/.pytest_cache/
+
+# Logs & data dumps
+*.log
+*.sqlite
+*.db
+*.pid
+*.seed
+
+# Generated docs/artifacts
+website/dist/
+legacy-crypto-snipepro/website/dist/
+legacy-crypto-snipepro/website/users.db
+legacy-crypto-snipepro/website/analytics.log
+legacy-crypto-snipepro/website/validation.log
+legacy-crypto-snipepro/website/logs/
+legacy-crypto-snipepro/website/audit.log
+
+# Installer outputs and binaries
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.apk
+*.aab
+*.ipa
+*.keystore
+*.jks
+legacy-crypto-snipepro/dist/
+
+# Local environment overrides
+.env
+.env.*
+legacy-crypto-snipepro/**/.env
+legacy-crypto-snipepro/tokens.json
+
+# Editor folders
+.idea/
+.vscode/
+.vs/
+
+# Axis monorepo specific
+axis-crypto-snipepro/axis/target/
+axis-crypto-snipepro/axis/apps/desktop/axis-snipepro-tauri/src-tauri/target/
+axis-crypto-snipepro/axis/crates/axis-engine-node/npm/node_modules/
+axis-crypto-snipepro/axis/crates/axis-engine-node/npm/dist/
+
+# Legacy monolith artifacts
+dist/
+legacy-crypto-snipepro/node_modules/
+legacy-crypto-snipepro/website/static/webapp/pkg/
+legacy-crypto-snipepro/windows-snipepro-app/dist/
+legacy-crypto-snipepro/android-snipepro-app/**/pubspec.lock
+
+receipts/
+axis-coin/receipts/
+/legacy-crypto-snipepro
