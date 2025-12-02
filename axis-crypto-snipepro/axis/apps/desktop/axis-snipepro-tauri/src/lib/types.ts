@@ -244,3 +244,70 @@ export interface OrderFormState {
   reduceOnly: boolean;
   postOnly: boolean;
 }
+
+export interface BotConfig {
+  id: string;
+  pair: string;
+  enabled: boolean;
+  allocationUsd: DecimalString;
+  rsiBuy: number;
+  rsiSell: number;
+  momentumThreshold: number;
+  volThreshold: number;
+}
+
+export interface NetworkInfo {
+  id: string;
+  label: string;
+  hasRpc: boolean;
+}
+
+// ============== Wallet & Web3 Types ==============
+
+export interface WalletInfo {
+  address: string;
+  connected: boolean;
+  chainId: number | null;
+}
+
+export interface ImportWalletRequest {
+  privateKey: string;
+  password: string;
+  saveToKeyring: boolean;
+}
+
+export interface ChainConfig {
+  chainId: number;
+  rpcUrl: string;
+  name: string;
+}
+
+export interface Web3BalanceInfo {
+  address: string;
+  balance: string;
+  balanceEth: string;
+  chainId: number;
+}
+
+export interface SendTransactionRequest {
+  to: string;
+  value: string;
+  gasLimit?: string;
+  gasPrice?: string;
+  data?: string;
+}
+
+export interface TransactionResult {
+  txHash: string;
+  from: string;
+  to: string;
+  value: string;
+  gasUsed?: string;
+  status: string;
+}
+
+export interface GasEstimate {
+  gasLimit: string;
+  gasPrice: string;
+  maxFee: string;
+}

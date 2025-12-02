@@ -16,3 +16,16 @@ serde_json = "1.0"
 thiserror = "1.0"
 tauri = { version = "1.5", features = ["custom-protocol", "dialog"] }
 
+# Web3 & Blockchain
+web3 = "0.19"
+ethers = { version = "2.0", features = ["ws", "rustls"] }
+tokio = { version = "1.35", features = ["full"] }
+hex = "0.4"
+tiny-keccak = { version = "2.0", features = ["keccak"] }
+
+# Secure storage
+keyring = "2.3"
+base64 = "0.21"
+aes-gcm = "0.10"
+rand = "0.8"
+

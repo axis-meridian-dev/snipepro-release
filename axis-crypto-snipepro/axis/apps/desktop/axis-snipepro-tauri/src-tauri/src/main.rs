@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::sync::Mutex;
+mod wallet;
+mod web3;
+
+use std::sync::{Arc, Mutex};
 
 use axis_engine::api::dto::{
     BacktestRequest, BacktestResult, Balance, EngineConfig, MarketDataBatch, OrderRequest,
@@ -8,14 +11,32 @@ use axis_engine::api::dto::{
 };
 use axis_engine::api::error::EngineError;
 use axis_engine::{backtest as engine_backtest, Engine};
+use serde::Serialize;
 use tauri::State;
 use thiserror::Error;
-use std::path::PathBuf;
-use std::process::Command;
+
+use wallet::{ImportWalletRequest, WalletInfo, WalletManager};
+use web3::{BalanceInfo, ChainConfig, GasEstimate, SendTransactionRequest, TransactionResult, Web3Manager};
 
 #[derive(Default)]
 struct EngineState {
     engine: Mutex<Option<Engine>>,
+}
+
+struct WalletState {
+    manager: Arc<WalletManager>,
+}
+
+impl Default for WalletState {
+    fn default() -> Self {
+        Self {
+            manager: Arc::new(WalletManager::new()),
+        }
+    }
+}
+
+struct Web3State {
+    manager: Arc<Web3Manager>,
 }
 
 #[derive(Debug, Error)]
@@ -107,53 +128,188 @@ fn run_backtest_command(
     map_err(engine_backtest(request).map_err(CommandError::from))
 }
 
-#[tauri::command(rename = "cmd_run_backtest_node")]
-fn run_backtest_node_command() -> Result<serde_json::Value, String> {
-    let manifest_dir = env!("CARGO_MANIFEST_DIR");
-    // CARGO_MANIFEST_DIR = axis-crypto-snipepro/axis/apps/desktop/axis-snipepro-tauri/src-tauri
-    // Walk up to the axis workspace root.
-    let axis_root = PathBuf::from(manifest_dir)
-        .join("..")
-        .join("..")
-        .join("..")
-        .join("..");
-
-    let script_path = axis_root
-        .join("crates")
-        .join("axis-engine-node")
-        .join("npm")
-        .join("scripts")
-        .join("backtest.js");
-    let config_path = axis_root.join("configs").join("basic.json");
-    let data_path = axis_root
-        .join("crates")
-        .join("axis-engine")
-        .join("tests")
-        .join("fixtures")
-        .join("sample_candles.csv");
-
-    let output = Command::new("node")
-        .arg(script_path)
-        .arg(&config_path)
-        .arg(&data_path)
-        .output()
-        .map_err(|err| format!("failed to spawn node: {err}"))?;
-
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        return Err(format!("node backtest failed: {stderr}"));
-    }
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    let value: serde_json::Value =
-        serde_json::from_str(&stdout).map_err(|err| format!("invalid JSON from node: {err}"))?;
-
-    Ok(value)
+#[derive(Serialize)]
+struct NetworkInfo {
+    id: String,
+    label: String,
+    has_rpc: bool,
 }
 
+#[tauri::command(rename = "cmd_list_networks")]
+fn list_networks_command() -> Vec<NetworkInfo> {
+    // Map logical network IDs to env var names that hold RPC URLs.
+    let defs = [
+        ("eth-mainnet", "Ethereum Mainnet", "MAINNET_RPC_URL"),
+        ("base-mainnet", "Base Mainnet", "BASE_RPC_URL"),
+        ("polygon-mainnet", "Polygon Mainnet", "POLYGON_RPC_URL"),
+        ("sepolia", "Ethereum Sepolia", "SEPOLIA_RPC_URL"),
+        ("base-sepolia", "Base Sepolia", "BASE_SEPOLIA_RPC_URL"),
+        ("polygon-amoy", "Polygon Amoy", "POLYGON_AMOY_RPC_URL"),
+    ];
+
+    defs.iter()
+        .map(|(id, label, env_var)| {
+            let has_rpc = std::env::var(env_var)
+                .map(|value| !value.trim().is_empty())
+                .unwrap_or(false);
+            NetworkInfo {
+                id: (*id).to_string(),
+                label: (*label).to_string(),
+                has_rpc,
+            }
+        })
+        .collect()
+}
+
+// ============== Wallet Commands ==============
+
+#[tauri::command(rename = "cmd_wallet_import")]
+fn wallet_import_command(
+    state: State<WalletState>,
+    request: ImportWalletRequest,
+) -> Result<WalletInfo, String> {
+    state
+        .manager
+        .import_wallet(request)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_wallet_load_keyring")]
+fn wallet_load_keyring_command(
+    state: State<WalletState>,
+    password: String,
+) -> Result<WalletInfo, String> {
+    state
+        .manager
+        .load_from_keyring(password)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_wallet_get_info")]
+fn wallet_get_info_command(state: State<WalletState>) -> Result<WalletInfo, String> {
+    state.manager.get_wallet_info().map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_wallet_disconnect")]
+fn wallet_disconnect_command(state: State<WalletState>) -> Result<(), String> {
+    state.manager.disconnect().map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_wallet_remove_keyring")]
+fn wallet_remove_keyring_command(state: State<WalletState>) -> Result<(), String> {
+    state
+        .manager
+        .remove_from_keyring()
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_wallet_has_saved")]
+fn wallet_has_saved_command(state: State<WalletState>) -> bool {
+    state.manager.has_saved_wallet()
+}
+
+// ============== Web3 Commands ==============
+
+#[tauri::command(rename = "cmd_web3_test_connection")]
+async fn web3_test_connection_command(
+    state: State<'_, Web3State>,
+    rpc_url: String,
+) -> Result<ChainConfig, String> {
+    state
+        .manager
+        .test_connection(rpc_url)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_web3_get_balance")]
+async fn web3_get_balance_command(
+    state: State<'_, Web3State>,
+    rpc_url: String,
+    address: String,
+) -> Result<BalanceInfo, String> {
+    state
+        .manager
+        .get_balance(rpc_url, address)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_web3_get_wallet_balance")]
+async fn web3_get_wallet_balance_command(
+    state: State<'_, Web3State>,
+    rpc_url: String,
+) -> Result<BalanceInfo, String> {
+    state
+        .manager
+        .get_wallet_balance(rpc_url)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_web3_estimate_gas")]
+async fn web3_estimate_gas_command(
+    state: State<'_, Web3State>,
+    rpc_url: String,
+    to: String,
+    value: String,
+    data: Option<String>,
+) -> Result<GasEstimate, String> {
+    state
+        .manager
+        .estimate_gas(rpc_url, to, value, data)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_web3_send_transaction")]
+async fn web3_send_transaction_command(
+    state: State<'_, Web3State>,
+    rpc_url: String,
+    request: SendTransactionRequest,
+) -> Result<TransactionResult, String> {
+    state
+        .manager
+        .send_transaction(rpc_url, request)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_web3_get_gas_price")]
+async fn web3_get_gas_price_command(
+    state: State<'_, Web3State>,
+    rpc_url: String,
+) -> Result<String, String> {
+    state
+        .manager
+        .get_gas_price(rpc_url)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command(rename = "cmd_web3_get_transaction_count")]
+async fn web3_get_transaction_count_command(
+    state: State<'_, Web3State>,
+    rpc_url: String,
+) -> Result<String, String> {
+    state
+        .manager
+        .get_transaction_count(rpc_url)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+
 fn main() {
+    let wallet_state = WalletState::default();
+    let web3_state = Web3State {
+        manager: Arc::new(Web3Manager::new(wallet_state.manager.clone())),
+    };
+
     tauri::Builder::default()
         .manage(EngineState::default())
+        .manage(wallet_state)
+        .manage(web3_state)
         .invoke_handler(tauri::generate_handler![
             create_engine_command,
             update_market_data_command,
@@ -161,7 +317,20 @@ fn main() {
             get_balances_command,
             get_positions_command,
             run_backtest_command,
-            run_backtest_node_command
+            list_networks_command,
+            wallet_import_command,
+            wallet_load_keyring_command,
+            wallet_get_info_command,
+            wallet_disconnect_command,
+            wallet_remove_keyring_command,
+            wallet_has_saved_command,
+            web3_test_connection_command,
+            web3_get_balance_command,
+            web3_get_wallet_balance_command,
+            web3_estimate_gas_command,
+            web3_send_transaction_command,
+            web3_get_gas_price_command,
+            web3_get_transaction_count_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Axis Crypto SnipePro desktop shell");

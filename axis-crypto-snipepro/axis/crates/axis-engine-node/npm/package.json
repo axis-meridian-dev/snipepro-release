@@ -10,8 +10,8 @@
     "README.md"
   ],
   "scripts": {
-    "build:native": "napi build --platform --release",
-    "build:debug": "napi build --platform",
+    "build:native": "npx @napi-rs/cli build --platform --release --cargo-cwd ..",
+    "build:debug": "npx @napi-rs/cli build --platform --cargo-cwd ..",
     "build:ts": "tsc -p tsconfig.json",
     "build": "pnpm run build:native && pnpm run build:ts",
     "lint": "tsc --noEmit",
